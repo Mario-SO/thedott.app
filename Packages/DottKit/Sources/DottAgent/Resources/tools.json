@@ -1,1 +1,597 @@
-{"tools":[]}
+{
+  "tools": [
+    {
+      "name": "get_agenda",
+      "title": "Get the agenda",
+      "description": "The user's day (or days) at a glance: calendar events (time, title, calendar, location, id) and todos (done or open, time, list, id), day by day. When the range includes today it also lists overdue open todos from earlier days. Start here for “what's on today”, “am I free tomorrow afternoon” or “plan my week”. Times are the user's local time; the first line names the time zone.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "The first day. A day: YYYY-MM-DD, “today” or “tomorrow”. Default today."
+          },
+          "days": {
+            "type": "integer",
+            "description": "How many days, from date. Default 1.",
+            "minimum": 1,
+            "maximum": 14
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_todos",
+      "title": "List todos",
+      "description": "Lists the user's todos with their ids, by day (the inbox last): status, title, list, day, time block, priority, and who changed it last if it was an agent. Filter by list, status, day or text.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "list": {
+            "type": "string",
+            "description": "A list's name, case-insensitive (see list_lists)."
+          },
+          "status": {
+            "type": "string",
+            "description": "Which todos. Default “open”.",
+            "enum": [
+              "open",
+              "done",
+              "all"
+            ]
+          },
+          "day": {
+            "type": "string",
+            "description": "Only todos planned for this day: YYYY-MM-DD, “today”, “tomorrow”, or “inbox” for todos with no day."
+          },
+          "query": {
+            "type": "string",
+            "description": "Only todos whose title or details contain this text (case-insensitive)."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "At most this many. Default 100.",
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "create_todo",
+      "title": "Create a todo",
+      "description": "Adds a todo for the user and returns it with its id. With no day it goes to the inbox. A start time blocks it out on the calendar (with duration_minutes, default 30).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "What to do, short."
+          },
+          "details": {
+            "type": "string",
+            "description": "Optional notes for the todo."
+          },
+          "list": {
+            "type": "string",
+            "description": "A list to put it in, by name, case-insensitive (see list_lists). Default none."
+          },
+          "day": {
+            "type": "string",
+            "description": "The day it's planned for. A day: YYYY-MM-DD, “today” or “tomorrow”. Default: none (inbox), or the start's day."
+          },
+          "start": {
+            "type": "string",
+            "description": "A time block's start. A time: “HH:mm” (24-hour, on the todo's day, else today) or ISO 8601 like 2026-11-25T14:00 (local time unless it has an offset)."
+          },
+          "duration_minutes": {
+            "type": "integer",
+            "description": "The time block's length in minutes, with start. Default 30.",
+            "minimum": 5,
+            "maximum": 1440
+          },
+          "priority": {
+            "type": "integer",
+            "description": "0 none (default), 1 low, 2 medium, 3 high.",
+            "minimum": 0,
+            "maximum": 3
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "update_todo",
+      "title": "Update a todo",
+      "description": "Changes a todo: only the arguments you pass. Mark it done or open again, rename it, move it to another day or list, give it a time block or change its priority. Returns the todo as it is now.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The todo's id (a UUID from list_todos, get_agenda or create_todo)."
+          },
+          "title": {
+            "type": "string",
+            "description": "A new title."
+          },
+          "details": {
+            "type": "string",
+            "description": "New details; \"\" clears them."
+          },
+          "done": {
+            "type": "boolean",
+            "description": "true marks it done, false open again."
+          },
+          "list": {
+            "type": "string",
+            "description": "Move it to this list (by name, case-insensitive); \"\" takes it out of its list."
+          },
+          "day": {
+            "type": "string",
+            "description": "Move it to this day. A day: YYYY-MM-DD, “today” or “tomorrow”. \"\" moves it back to the inbox (and clears its time)."
+          },
+          "start": {
+            "type": "string",
+            "description": "A time block's start. A time: “HH:mm” (24-hour, on the todo's day, else today) or ISO 8601 like 2026-11-25T14:00 (local time unless it has an offset). \"\" clears the time block."
+          },
+          "duration_minutes": {
+            "type": "integer",
+            "description": "The time block's length in minutes.",
+            "minimum": 5,
+            "maximum": 1440
+          },
+          "priority": {
+            "type": "integer",
+            "description": "0 none, 1 low, 2 medium, 3 high.",
+            "minimum": 0,
+            "maximum": 3
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "delete_todo",
+      "title": "Delete a todo",
+      "description": "Deletes a todo for good. Only when the user asked for exactly that; to finish one, use update_todo with done: true. Works only if the user turned on Let agents delete things in Dott's settings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The todo's id (a UUID from list_todos, get_agenda or create_todo)."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_notes",
+      "title": "List notes",
+      "description": "Lists the user's notes, pinned first then most recently changed: id, title, list, size and a preview of the first line. Read a whole note with read_note.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Only notes whose title or text contain this (case-insensitive)."
+          },
+          "list": {
+            "type": "string",
+            "description": "A list's name, case-insensitive (see list_lists)."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "At most this many. Default 50.",
+            "minimum": 1,
+            "maximum": 200
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "read_note",
+      "title": "Read a note",
+      "description": "Returns a note's title, list, dates and full text (Markdown-ish plain text).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The note's id (a UUID from list_notes or create_note)."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "create_note",
+      "title": "Create a note",
+      "description": "Writes a new note for the user and returns its id. The body is plain text; Markdown headings (##) and lists (-) read well in Dott.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "The note's title."
+          },
+          "body": {
+            "type": "string",
+            "description": "The note's text."
+          },
+          "list": {
+            "type": "string",
+            "description": "A list to put it in, by name, case-insensitive. Default none."
+          },
+          "pinned": {
+            "type": "boolean",
+            "description": "Pin it to the top of the notes. Default false."
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "update_note",
+      "title": "Update a note",
+      "description": "Changes a note: only the arguments you pass. Use append to add to the end without rewriting the rest; body replaces the whole text, so read_note first and keep what the user wrote.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The note's id (a UUID from list_notes or create_note)."
+          },
+          "title": {
+            "type": "string",
+            "description": "A new title."
+          },
+          "body": {
+            "type": "string",
+            "description": "The new full text, replacing all of it."
+          },
+          "append": {
+            "type": "string",
+            "description": "Text to add at the end, on a new line."
+          },
+          "pinned": {
+            "type": "boolean",
+            "description": "Pin or unpin it."
+          },
+          "list": {
+            "type": "string",
+            "description": "Move it to this list (by name, case-insensitive); \"\" takes it out of its list."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "delete_note",
+      "title": "Delete a note",
+      "description": "Deletes a note for good. Only when the user asked for exactly that. Works only if the user turned on Let agents delete things in Dott's settings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The note's id (a UUID from list_notes or create_note)."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_lists",
+      "title": "List lists",
+      "description": "Lists the user's lists (which group todos and notes): id, name, color, symbol, and how many open todos and notes each has, plus the inbox's open todos.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "create_list",
+      "title": "Create a list",
+      "description": "Adds a list for todos and notes. Check list_lists first: names are unique, case-insensitively.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The list's name."
+          },
+          "color": {
+            "type": "string",
+            "description": "Its color. Default cobalt.",
+            "enum": [
+              "cobalt",
+              "green",
+              "violet",
+              "amber",
+              "red",
+              "graphite"
+            ]
+          },
+          "symbol": {
+            "type": "string",
+            "description": "An SF Symbols name for its icon, like “briefcase” or “house”. Default “list.bullet”."
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_calendars",
+      "title": "List calendars",
+      "description": "Lists the calendars on this Mac (iCloud, Google, Exchange and others the user set up): id, name, account, color, and whether events can be added to it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_events",
+      "title": "List calendar events",
+      "description": "Lists calendar events in a range, day by day: time, title, calendar, location and id. For one day with its todos too, use get_agenda.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "The first day. A day: YYYY-MM-DD, “today” or “tomorrow”. Default today."
+          },
+          "to": {
+            "type": "string",
+            "description": "The last day, included. A day: YYYY-MM-DD, “today” or “tomorrow”. Default: from plus days."
+          },
+          "days": {
+            "type": "integer",
+            "description": "How many days from “from”, without “to”. Default 7.",
+            "minimum": 1,
+            "maximum": 62
+          },
+          "calendar": {
+            "type": "string",
+            "description": "Only this calendar, by name (case-insensitive) or id."
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "create_event",
+      "title": "Create a calendar event",
+      "description": "Adds an event to the user's calendar and returns it with its id. It's the user's real calendar, shared with their other devices and maybe other people: add events only when asked. A start with only a date makes an all-day event.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "The event's title."
+          },
+          "start": {
+            "type": "string",
+            "description": "When: ISO 8601 (2026-11-25T14:00, local time unless it has an offset), “YYYY-MM-DD HH:mm”, “today 14:00”, “tomorrow 9:30” or “HH:mm” (today). A date alone (YYYY-MM-DD, today, tomorrow) is an all-day event."
+          },
+          "end": {
+            "type": "string",
+            "description": "When it ends, in the same forms; “HH:mm” is on the start's day. For an all-day event, its last day. Default: start plus duration_minutes."
+          },
+          "duration_minutes": {
+            "type": "integer",
+            "description": "Its length, without end. Default 60.",
+            "minimum": 1,
+            "maximum": 10080
+          },
+          "all_day": {
+            "type": "boolean",
+            "description": "An all-day event. Default: true only when start is a date alone."
+          },
+          "calendar": {
+            "type": "string",
+            "description": "The calendar, by name (case-insensitive) or id. Default: the user's default calendar."
+          },
+          "location": {
+            "type": "string",
+            "description": "Where."
+          },
+          "notes": {
+            "type": "string",
+            "description": "Notes on the event."
+          }
+        },
+        "required": [
+          "title",
+          "start"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "update_event",
+      "title": "Update a calendar event",
+      "description": "Changes an event: only the arguments you pass. Moving its start keeps its length unless you pass end or duration_minutes. Recurring events change this occurrence only. Change events only when the user asked.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The event's id (from get_agenda, list_events or create_event)."
+          },
+          "title": {
+            "type": "string",
+            "description": "A new title."
+          },
+          "start": {
+            "type": "string",
+            "description": "A new start. When: ISO 8601 (2026-11-25T14:00, local time unless it has an offset), “YYYY-MM-DD HH:mm”, “today 14:00”, “tomorrow 9:30” or “HH:mm” (on the event's day)."
+          },
+          "end": {
+            "type": "string",
+            "description": "A new end, in the same forms; “HH:mm” is on the start's day."
+          },
+          "duration_minutes": {
+            "type": "integer",
+            "description": "A new length, without end.",
+            "minimum": 1,
+            "maximum": 10080
+          },
+          "all_day": {
+            "type": "boolean",
+            "description": "Make it all-day, or not."
+          },
+          "calendar": {
+            "type": "string",
+            "description": "Move it to this calendar, by name or id."
+          },
+          "location": {
+            "type": "string",
+            "description": "Where; \"\" clears it."
+          },
+          "notes": {
+            "type": "string",
+            "description": "Notes; \"\" clears them."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "delete_event",
+      "title": "Delete a calendar event",
+      "description": "Deletes an event from the user's calendar (this occurrence, for a recurring event). Only when the user asked for exactly that. Works only if the user turned on Let agents delete things in Dott's settings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The event's id (from get_agenda, list_events or create_event)."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      }
+    }
+  ]
+}

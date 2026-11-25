@@ -1,5 +1,5 @@
-import Testing
 import DottMCP
+import Testing
 
 struct SocketPathTests {
     @Test func resolution() {
