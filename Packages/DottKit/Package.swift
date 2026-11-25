@@ -7,7 +7,7 @@ import PackageDescription
 //   DottMCP     names shared by the app and the `dott` CLI: socket path, MCP versions, server info
 //   DottAgent   (macOS) the MCP server agents connect to, over a private Unix socket
 //   DottBridge  the `dott mcp` stdio <-> socket relay and the CLI's one-shot client
-//   dott        the CLI executable, bundled into Dott.app/Contents/MacOS
+//   dott        the CLI executable, bundled into Dott.app/Contents/Helpers
 let package = Package(
     name: "DottKit",
     platforms: [.macOS(.v26), .iOS(.v26)],

@@ -39,8 +39,11 @@ targets:
       - target: dott
         embed: true
         codeSign: true
+        # Contents/Helpers, not Contents/MacOS: on a case-insensitive disk
+        # MacOS/dott and MacOS/Dott (the app) are the same file.
         copy:
-          destination: executables
+          destination: wrapper
+          subpath: Contents/Helpers
     info:
       path: App/macOS/Info.plist
       properties:
@@ -94,7 +97,7 @@ targets:
         CODE_SIGN_STYLE: Automatic
 
   # The `dott` CLI: `dott mcp` is the MCP stdio server agents launch; it relays
-  # to the app's socket. Copied into Dott.app/Contents/MacOS.
+  # to the app's socket. Copied into Dott.app/Contents/Helpers.
   dott:
     type: tool
     platform: macOS

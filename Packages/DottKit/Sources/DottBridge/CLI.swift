@@ -3,7 +3,7 @@ import DottMCP
 
 /// `dott`: Dott from the command line, and the MCP server agents spawn.
 ///
-/// It ships inside the app bundle (`Dott.app/Contents/MacOS/dott`) and talks
+/// It ships inside the app bundle (`Dott.app/Contents/Helpers/dott`) and talks
 /// to the running app. Every subcommand is a thin client of the app's agent
 /// socket: the app owns the tools and their checks, so `dott add` and an
 /// agent's `create_todo` are the same call.

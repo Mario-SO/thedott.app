@@ -138,9 +138,9 @@ public final class AgentClientConnection {
         deps = dependencies ?? Self.systemDependencies(client)
     }
 
-    /// The bundled `dott` (Contents/MacOS/dott).
+    /// The bundled `dott` (Contents/Helpers/dott).
     public nonisolated static var bundledCLIPath: String {
-        Bundle.main.bundleURL.appendingPathComponent("Contents/MacOS/dott").path
+        Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/dott").path
     }
 
     /// The JSON other MCP clients take.

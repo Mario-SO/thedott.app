@@ -5,13 +5,13 @@ Agents such as Claude Code and Codex can read and change your todos, notes, list
 **Connect Claude Code** in Settings ▸ Agents. It turns agents on, runs the command below, and adds a small skill (`~/.claude/skills/dott/SKILL.md`, under `$CLAUDE_CONFIG_DIR` when that's set) that tells Claude Code when to use Dott and to run `dott guide` from a shell. Disconnecting removes both. Whether it's connected comes from Claude Code's user config (`~/.claude.json`, `mcpServers.dott`), which Dott reads and never writes; it never runs `claude mcp get`, which would start `dott mcp` and show up as a connected agent. To do it by hand:
 
 ```sh
-claude mcp add --scope user dott -- "/Applications/Dott.app/Contents/MacOS/dott" mcp
+claude mcp add --scope user dott -- "/Applications/Dott.app/Contents/Helpers/dott" mcp
 ```
 
 **Connect Codex** in Settings ▸ Agents the same way. It runs the command below, which writes `[mcp_servers.dott]` to your `~/.codex/config.toml` (`$CODEX_HOME` when the app sees it set), and adds the same skill at `~/.codex/skills/dott/SKILL.md`. Whether it's connected comes from `codex mcp get dott --json`, which doesn't start the server; with no `~/.codex` yet, nothing is run, since any `codex` command creates that folder. An entry with `enabled = false` shows as turned off; Connect writes it again, enabled. Codex's `mcp add` replaces the whole table, so Update and Connect drop keys you added to it by hand; the row says so. By hand:
 
 ```sh
-codex mcp add dott -- "/Applications/Dott.app/Contents/MacOS/dott" mcp
+codex mcp add dott -- "/Applications/Dott.app/Contents/Helpers/dott" mcp
 ```
 
 A connection made by another copy of Dott (a moved app, a dev build) shows **Update**, which points it at this copy. Only a skill Dott wrote (it carries a marker comment) is ever updated or removed.
@@ -22,7 +22,7 @@ For other MCP clients, use this config:
 {
   "mcpServers": {
     "dott": {
-      "command": "/Applications/Dott.app/Contents/MacOS/dott",
+      "command": "/Applications/Dott.app/Contents/Helpers/dott",
       "args": ["mcp"]
     }
   }
