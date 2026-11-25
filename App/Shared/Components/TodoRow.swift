@@ -19,13 +19,18 @@ struct TodoRow: View {
                 set: { todo.setDone($0); todo.lastAgent = nil }
             ), color: areaColor)
 
-            TextField("To-do", text: $todo.title, axis: .vertical)
+            TextField("To-do", text: Binding(
+                get: { todo.title },
+                set: { value in
+                    guard value != todo.title else { return }
+                    todo.title = value; todo.updatedAt = Date(); todo.lastAgent = nil
+                }
+            ), axis: .vertical)
                 .textFieldStyle(.plain)
                 .focused($editing)
                 .strikethrough(todo.isDone, color: Dott.inkFaint)
                 .foregroundStyle(todo.isDone ? Dott.inkFaint : Dott.ink)
                 .onSubmit { editing = false }
-                .onChange(of: todo.title) { todo.updatedAt = Date() }
 
             Spacer(minLength: 4)
 
@@ -93,7 +98,10 @@ struct QuickAddField: View {
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(focused ? Dott.accent : Dott.inkFaint)
                 .frame(width: 20)
-            TextField(placeholder, text: $text)
+            // An explicit faint prompt: some list styles otherwise draw it in full ink.
+            TextField(text: $text, prompt: Text(placeholder).foregroundStyle(Dott.inkFaint)) {
+                Text(placeholder)
+            }
                 .textFieldStyle(.plain)
                 .focused($focused)
                 .onSubmit {
